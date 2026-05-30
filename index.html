@@ -1,0 +1,900 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>SNS比較疲れ メンタル消耗スコア | SNS MENTAL FATIGUE ANALYZER</title>
+<meta name="description" content="比較疲れ・承認渇望・情報過多・FOMO の4軸でSNSメンタル消耗を数値化。最大消耗SNSを特定し、年間メンタルコストとデジタルデトックスロードマップを提示する無料診断。">
+<meta name="theme-color" content="#0a0a14">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Noto+Sans+JP:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  :root {
+    --bg: #0a0a14;
+    --fuchsia: #e879f9; --fuchsia-deep: #c026d3;
+    --violet: #8b5cf6; --violet-deep: #7c3aed;
+    --sky: #38bdf8; --sky-deep: #0284c7;
+    --rose: #f43f5e; --rose-deep: #e11d48;
+    --green: #22c55e; --green-deep: #16a34a;
+    --amber: #f59e0b; --orange: #f97316;
+    --text: #f0f4f8; --text-dim: #94a3b8; --text-mute: #5f6b7a;
+    --card: #0d0a18; --card2: #14102a; --border: #2a1a4e; --border-soft: #1a1138;
+    --glow-f: rgba(232,121,249,0.55); --glow-rose: rgba(244,63,94,0.55); --glow-green: rgba(34,197,94,0.55); --glow-sky: rgba(56,189,248,0.45);
+  }
+  html, body { background: var(--bg); color: var(--text); font-family: 'Noto Sans JP','Hiragino Sans',sans-serif; line-height: 1.75; -webkit-font-smoothing: antialiased; overflow-x: hidden; }
+  body { min-height: 100vh; background: radial-gradient(ellipse 90% 50% at 50% 0%, rgba(232,121,249,0.16) 0%, transparent 60%), radial-gradient(ellipse 70% 40% at 50% 100%, rgba(56,189,248,0.10) 0%, transparent 60%), var(--bg); background-attachment: fixed; position: relative; }
+
+  .app { max-width: 480px; margin: 0 auto; padding: 0 16px 90px; position: relative; z-index: 2; }
+
+  /* header */
+  header.hero { padding: 30px 4px 8px; text-align: center; }
+  .label-en { font-family: 'Orbitron', sans-serif; font-weight: 700; font-size: 10px; letter-spacing: 0.18em; color: var(--fuchsia); display: inline-block; padding: 5px 12px; border: 1px solid var(--fuchsia); border-radius: 4px; margin-bottom: 16px; animation: labelBlink 2.5s ease-in-out infinite; }
+  @keyframes labelBlink { 0%, 100% { opacity: 0.55; box-shadow: 0 0 0 rgba(232,121,249,0); } 50% { opacity: 1; box-shadow: 0 0 18px var(--glow-f); } }
+  h1.hero-title { font-family: 'Orbitron','Noto Sans JP',sans-serif; font-weight: 900; font-size: 25px; line-height: 1.35; background: linear-gradient(135deg, #fff 0%, var(--fuchsia) 50%, var(--violet) 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; margin-bottom: 14px; }
+
+  /* phone scene */
+  .phone-scene { position: relative; width: 110px; height: 130px; margin: 14px auto 18px; }
+  .phone-svg { width: 100%; height: 100%; filter: drop-shadow(0 0 16px var(--glow-f)); }
+  .phone-icon { position: absolute; left: 50%; top: 50%; transform: translate(-50%, 0); font-size: 18px; animation: iconFloat 3s ease-in-out infinite; opacity: 0; }
+  .phone-icon.i1 { animation-delay: 0s; }
+  .phone-icon.i2 { animation-delay: 1s; left: 38%; }
+  .phone-icon.i3 { animation-delay: 2s; left: 62%; }
+  @keyframes iconFloat { 0% { opacity: 0; transform: translate(-50%, 10px) scale(0.7); } 20% { opacity: 1; transform: translate(-50%, -5px) scale(1); } 100% { opacity: 0; transform: translate(-50%, -30px) scale(1.2); } }
+
+  .impact-box { background: linear-gradient(135deg, rgba(232,121,249,0.14), rgba(13,10,24,0.4)); border: 1px solid var(--fuchsia); border-radius: 12px; padding: 16px 14px; margin: 14px 0 14px; font-size: 13px; line-height: 1.85; opacity: 0; animation: fadeUp 1.0s ease 0.3s forwards; }
+  .impact-box .num { color: var(--fuchsia); font-family: 'Orbitron', sans-serif; font-weight: 900; font-size: 18px; }
+  .impact-box .cite { font-size: 10.5px; color: var(--text-mute); margin-top: 6px; }
+  .impact-question { text-align: center; font-size: 14px; color: var(--text); margin: 14px 0; font-weight: 600; opacity: 0; animation: fadeUp 1.0s ease 0.5s forwards; }
+  .impact-question b { color: var(--fuchsia); }
+  .desc-text { font-size: 13px; color: var(--text-dim); margin-bottom: 22px; line-height: 1.8; padding: 0 4px; opacity: 0; animation: fadeUp 1.0s ease 0.7s forwards; }
+  .desc-text b { color: var(--violet); }
+
+  /* progress */
+  .progress { display: flex; gap: 5px; margin: 14px 0 18px; }
+  .prog-seg { flex: 1; height: 5px; background: var(--border-soft); border-radius: 3px; position: relative; overflow: hidden; }
+  .prog-seg.active { background: linear-gradient(90deg, var(--fuchsia), var(--violet), var(--sky)); box-shadow: 0 0 12px var(--glow-f); }
+  .prog-seg.active::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, transparent, rgba(255,255,255,0.4), transparent); animation: shimmer 2s linear infinite; }
+  @keyframes shimmer { 0%{transform:translateX(-100%)} 100%{transform:translateX(100%)} }
+
+  /* step */
+  .step { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 22px 16px; margin-bottom: 16px; box-shadow: 0 8px 32px rgba(0,0,0,0.4); animation: fadeUp 0.5s ease; }
+  .step[hidden] { display: none; }
+  .step-label { font-family: 'Orbitron', sans-serif; font-size: 10.5px; letter-spacing: 0.16em; color: var(--fuchsia); font-weight: 700; margin-bottom: 6px; }
+  .step-title { font-size: 18px; font-weight: 700; margin-bottom: 6px; line-height: 1.4; }
+  .step-desc { font-size: 12.5px; color: var(--text-dim); margin-bottom: 18px; line-height: 1.7; }
+
+  .field { margin-bottom: 22px; }
+  .field-label { font-size: 13.5px; font-weight: 700; margin-bottom: 10px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .field-sub { font-size: 11.5px; color: var(--text-mute); margin-top: -6px; margin-bottom: 8px; line-height: 1.6; }
+  .req { background: var(--rose); color: #fff; font-size: 10px; padding: 1px 6px; border-radius: 3px; font-weight: 700; }
+
+  /* slider */
+  .slider-wrap { padding: 16px 14px; background: var(--card2); border: 1px solid var(--border); border-radius: 12px; }
+  .slider-val { text-align: center; font-family: 'Orbitron', sans-serif; font-weight: 900; font-size: 30px; line-height: 1; margin-bottom: 6px; transition: color 0.2s, text-shadow 0.2s; }
+  .slider-val .unit { font-size: 16px; opacity: 0.85; margin-left: 2px; }
+  .slider-status { text-align: center; font-size: 12px; margin-bottom: 12px; font-weight: 600; min-height: 1.4em; }
+  .slider { width: 100%; -webkit-appearance: none; appearance: none; height: 28px; background: transparent; }
+  .slider::-webkit-slider-runnable-track { height: 6px; border-radius: 3px; background: linear-gradient(90deg, var(--green), var(--sky), var(--amber), var(--orange), var(--rose)); }
+  .slider::-webkit-slider-thumb { -webkit-appearance: none; width: 26px; height: 26px; background: var(--fuchsia); border: 3px solid #fff; border-radius: 50%; cursor: pointer; margin-top: -10px; box-shadow: 0 0 18px var(--glow-f); transition: transform 0.1s; }
+  .slider::-webkit-slider-thumb:active { transform: scale(1.2); }
+  .slider::-moz-range-thumb { width: 26px; height: 26px; background: var(--fuchsia); border: 3px solid #fff; border-radius: 50%; cursor: pointer; }
+  .slider-ends { display: flex; justify-content: space-between; font-size: 10.5px; color: var(--text-mute); margin-top: 4px; }
+  .slider-info { font-size: 11px; color: var(--text-dim); text-align: center; margin-top: 10px; padding-top: 8px; border-top: 1px dashed var(--border); line-height: 1.7; }
+  .slider-info b { color: var(--fuchsia); font-family: 'Orbitron', sans-serif; }
+
+  /* opts */
+  .opts { display: grid; gap: 7px; }
+  .opt { background: var(--card2); border: 1px solid var(--border-soft); border-radius: 10px; padding: 12px 14px; color: var(--text); font-size: 13px; font-weight: 500; cursor: pointer; text-align: left; transition: all 0.15s; min-height: 46px; display: flex; align-items: center; gap: 8px; width: 100%; font-family: inherit; line-height: 1.5; }
+  .opt:active { transform: scale(0.98); }
+  .opt.sel { background: linear-gradient(135deg, rgba(232,121,249,0.22), rgba(13,10,24,0.3)); border-color: var(--fuchsia); color: #fff; box-shadow: 0 0 14px var(--glow-f); }
+  .opt.sel::after { content: '✓'; margin-left: auto; color: var(--fuchsia); font-weight: 900; }
+
+  /* check */
+  .chk-list { display: flex; flex-direction: column; gap: 6px; }
+  .chk-item { background: var(--card2); border: 1px solid var(--border-soft); border-radius: 10px; padding: 12px 14px; display: flex; align-items: center; gap: 12px; cursor: pointer; transition: all 0.15s; font-size: 13px; min-height: 46px; }
+  .chk-item.on { background: rgba(232,121,249,0.10); border-color: var(--fuchsia); }
+  .chk-box { width: 20px; height: 20px; border: 2px solid var(--border); border-radius: 4px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; }
+  .chk-item.on .chk-box { background: var(--fuchsia); border-color: var(--fuchsia); }
+  .chk-box::after { content: ''; width: 6px; height: 10px; border-right: 2px solid #fff; border-bottom: 2px solid #fff; transform: rotate(45deg) scale(0); transition: transform 0.15s; }
+  .chk-item.on .chk-box::after { transform: rotate(45deg) scale(1); }
+
+  /* sns detail card */
+  .sns-card { background: var(--card2); border: 1px solid var(--border); border-radius: 14px; padding: 14px; margin-bottom: 12px; }
+  .sns-card-head { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; font-size: 14px; font-weight: 700; color: var(--fuchsia); }
+  .sns-card-head .icon { font-size: 22px; }
+  .mini-label { font-size: 11.5px; color: var(--text-dim); font-weight: 700; margin-bottom: 6px; margin-top: 8px; }
+  .chip-row { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 4px; }
+  .chip { padding: 8px 10px; border-radius: 8px; background: var(--card); border: 1px solid var(--border-soft); color: var(--text-dim); font-family: inherit; font-size: 11.5px; font-weight: 600; cursor: pointer; transition: all 0.15s; min-height: 36px; }
+  .chip:active { transform: scale(0.96); }
+  .chip.sel { background: linear-gradient(135deg, rgba(232,121,249,0.22), rgba(13,10,24,0.3)); border-color: var(--fuchsia); color: #fff; box-shadow: 0 0 10px var(--glow-f); }
+
+  /* 4-point scale */
+  .axis-block { margin-bottom: 22px; }
+  .axis-head { display: flex; align-items: center; gap: 8px; font-size: 13.5px; font-weight: 700; color: var(--fuchsia); padding: 8px 12px; background: linear-gradient(90deg, rgba(232,121,249,0.10), transparent); border-left: 3px solid var(--fuchsia); border-radius: 0 6px 6px 0; margin-bottom: 10px; }
+  .sq { background: var(--card2); border: 1px solid var(--border-soft); border-radius: 10px; padding: 11px 12px; margin-bottom: 7px; transition: border-color 0.2s; }
+  .sq.answered { border-color: rgba(232,121,249,0.35); }
+  .sq-text { font-size: 12.5px; color: var(--text); line-height: 1.55; margin-bottom: 9px; }
+  .scale-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; }
+  .scale-btn { padding: 9px 2px; border-radius: 7px; background: var(--card); border: 1px solid var(--border-soft); color: var(--text-dim); font-family: inherit; font-size: 10.5px; font-weight: 600; cursor: pointer; transition: all 0.15s; min-height: 42px; line-height: 1.3; }
+  .scale-btn:active { transform: scale(0.95); }
+  .scale-btn.sel { color: #fff; }
+  .scale-btn.sel[data-v="3"] { background: var(--rose); border-color: var(--rose); }
+  .scale-btn.sel[data-v="2"] { background: var(--orange); border-color: var(--orange); }
+  .scale-btn.sel[data-v="1"] { background: var(--amber); border-color: var(--amber); }
+  .scale-btn.sel[data-v="0"] { background: var(--green); border-color: var(--green); }
+
+  /* nav */
+  .nav-row { display: flex; gap: 10px; margin-top: 22px; }
+  .btn { flex: 1; padding: 16px; border-radius: 12px; font-size: 15px; font-weight: 700; cursor: pointer; border: none; font-family: inherit; transition: all 0.15s; min-height: 54px; }
+  .btn:active { transform: scale(0.97); }
+  .btn-primary { background: linear-gradient(135deg, var(--fuchsia), var(--violet), var(--sky)); color: #fff; box-shadow: 0 6px 18px rgba(232,121,249,0.4), inset 0 1px 0 rgba(255,255,255,0.2); position: relative; overflow: hidden; }
+  .btn-primary::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, transparent, rgba(255,255,255,0.25), transparent); transform: translateX(-100%); animation: btnShine 3s infinite; }
+  @keyframes btnShine { 0%, 60% { transform: translateX(-100%); } 100% { transform: translateX(100%); } }
+  .btn-ghost { background: transparent; color: var(--text-dim); border: 1px solid var(--border); }
+
+  .err { background: rgba(244,63,94,0.10); color: var(--rose); border: 1px solid var(--rose); padding: 11px 14px; border-radius: 8px; font-size: 13px; margin-top: 12px; text-align: center; animation: shake 0.4s ease; }
+  @keyframes shake { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-8px)} 75%{transform:translateX(8px)} }
+
+  /* result */
+  .result-section { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 22px 16px; margin-bottom: 14px; opacity: 0; transform: translateY(20px); animation: fadeUp 0.6s ease forwards; box-shadow: 0 8px 32px rgba(0,0,0,0.4); }
+  @keyframes fadeUp { to { opacity: 1; transform: translateY(0); } }
+  .result-section.hope { border-color: var(--green); box-shadow: 0 8px 32px rgba(0,0,0,0.4), inset 0 0 40px rgba(34,197,94,0.05); }
+  .res-label { font-family: 'Orbitron', sans-serif; font-size: 10.5px; letter-spacing: 0.18em; font-weight: 700; margin-bottom: 4px; display: inline-block; color: var(--fuchsia); }
+  .res-label.rose { color: var(--rose); } .res-label.green { color: var(--green); } .res-label.sky { color: var(--sky); }
+  .res-title { font-size: 17px; font-weight: 700; margin-bottom: 14px; line-height: 1.4; }
+
+  /* opening overlay */
+  .opening-msg { position: fixed; inset: 0; background: rgba(10,10,20,0.96); display: flex; align-items: center; justify-content: center; z-index: 200; backdrop-filter: blur(12px); animation: openFade 1.8s ease forwards; }
+  .opening-msg-text { font-size: 16px; font-weight: 700; color: var(--fuchsia); text-align: center; line-height: 2; padding: 30px; }
+  .opening-heart { font-size: 50px; margin-bottom: 12px; display: block; animation: heartPulse 1.2s ease forwards; }
+  @keyframes openFade { 0%, 60% { opacity: 1; } 100% { opacity: 0; } }
+  @keyframes heartPulse { 0% { transform: scale(0.5); opacity: 0; } 30% { transform: scale(1.2); opacity: 1; } 70% { transform: scale(1); opacity: 1; } 100% { transform: scale(0.95); opacity: 0; } }
+
+  /* main score */
+  .score-hero { text-align: center; padding: 16px 0 6px; }
+  .score-big { font-family: 'Orbitron', sans-serif; font-weight: 900; font-size: 84px; line-height: 1; display: inline-block; transition: text-shadow 0.5s; }
+  .score-big .max { font-size: 28px; color: var(--text-mute); }
+  .score-badge { display: inline-block; margin-top: 16px; padding: 8px 18px; border-radius: 30px; font-size: 14px; font-weight: 700; border: 1px solid; }
+  .score-comment { margin-top: 16px; padding: 14px; background: var(--card2); border-left: 3px solid var(--fuchsia); border-radius: 0 10px 10px 0; font-size: 13.5px; line-height: 1.85; color: var(--text); text-align: left; }
+
+  /* radar */
+  .radar-wrap { position: relative; width: 100%; max-width: 320px; margin: 6px auto; }
+  .radar-svg { width: 100%; height: auto; display: block; }
+  .radar-axis-line { stroke: var(--border); stroke-width: 1; }
+  .radar-grid { fill: none; stroke: var(--border-soft); stroke-width: 1; }
+  .radar-poly { fill: rgba(232,121,249,0.40); stroke: var(--fuchsia); stroke-width: 2; filter: drop-shadow(0 0 8px rgba(232,121,249,0.4)); }
+  .radar-label { fill: var(--text-dim); font-size: 11px; font-family: 'Noto Sans JP'; font-weight: 700; }
+  .radar-val { fill: var(--fuchsia); font-size: 10px; font-family: 'Orbitron', sans-serif; font-weight: 700; }
+  .focus-axis { margin-top: 14px; padding: 14px; background: linear-gradient(135deg, rgba(232,121,249,0.10), rgba(13,10,24,0.3)); border: 1px solid var(--fuchsia); border-radius: 10px; font-size: 13px; line-height: 1.75; }
+  .focus-axis b { color: var(--fuchsia); }
+  .focus-explain { margin-top: 10px; font-size: 12px; color: var(--text-dim); line-height: 1.8; }
+
+  /* annual cost */
+  .cost-hero { text-align: center; padding: 16px 0; }
+  .cost-big { font-family: 'Orbitron', sans-serif; font-weight: 900; font-size: 52px; line-height: 1; color: var(--rose); text-shadow: 0 0 18px var(--glow-rose); }
+  .cost-big .unit { font-size: 24px; opacity: 0.85; }
+  .cost-sub { font-size: 12.5px; color: var(--text-dim); margin-top: 8px; }
+  .cost-breakdown { margin-top: 14px; display: flex; flex-direction: column; gap: 7px; }
+  .cb-row { display: flex; justify-content: space-between; padding: 10px 14px; background: var(--card2); border-radius: 8px; font-size: 12.5px; }
+  .cb-row .v { font-family: 'Orbitron', sans-serif; font-weight: 700; color: var(--rose); }
+
+  /* SNS drain bars */
+  .sns-bar-row { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; padding: 8px 0; }
+  .sns-icon { width: 36px; flex-shrink: 0; font-size: 22px; text-align: center; }
+  .sns-name { width: 90px; flex-shrink: 0; font-size: 12.5px; }
+  .sns-bar { flex: 1; height: 22px; background: var(--card2); border-radius: 6px; overflow: hidden; border: 1px solid var(--border-soft); }
+  .sns-fill { height: 100%; width: 0; border-radius: 6px; transition: width 1.0s cubic-bezier(0.16,1,0.3,1); }
+  .sns-fill.good { background: linear-gradient(90deg, #4ade80, var(--green)); }
+  .sns-fill.warn { background: linear-gradient(90deg, var(--amber), var(--orange)); }
+  .sns-fill.bad { background: linear-gradient(90deg, var(--orange), var(--rose)); }
+  .sns-fill.max { background: linear-gradient(90deg, var(--rose), var(--fuchsia)); box-shadow: 0 0 12px var(--glow-rose); }
+  .sns-val { width: 30px; text-align: right; flex-shrink: 0; font-family: 'Orbitron', sans-serif; font-weight: 700; font-size: 12px; }
+  .sns-status { margin-top: 12px; display: flex; flex-direction: column; gap: 6px; }
+  .sns-st-item { padding: 8px 12px; background: var(--card2); border-radius: 6px; font-size: 12px; display: flex; align-items: center; gap: 8px; }
+  .sns-st-item.good { border-left: 3px solid var(--green); } .sns-st-item.warn { border-left: 3px solid var(--amber); } .sns-st-item.bad { border-left: 3px solid var(--rose); }
+  .sns-recover { margin-top: 14px; padding: 14px; background: linear-gradient(135deg, rgba(34,197,94,0.10), rgba(13,10,24,0.3)); border: 1px solid var(--green); border-radius: 12px; font-size: 13px; line-height: 1.75; }
+  .sns-recover b { color: var(--green); font-family: 'Orbitron', sans-serif; }
+
+  /* time bars */
+  .tl-row { display: flex; align-items: center; gap: 10px; margin-bottom: 11px; }
+  .tl-year { width: 110px; flex-shrink: 0; font-size: 12px; color: var(--text); line-height: 1.4; }
+  .tl-bar { flex: 1; height: 24px; background: var(--card2); border-radius: 6px; overflow: hidden; border: 1px solid var(--border-soft); }
+  .tl-fill { height: 100%; width: 0; border-radius: 6px; transition: width 1.0s cubic-bezier(0.16,1,0.3,1); }
+  .tl-amount { width: 70px; text-align: right; flex-shrink: 0; font-family: 'Orbitron', sans-serif; font-weight: 700; font-size: 12px; }
+  .tl-comment { margin-top: 12px; padding: 12px; background: var(--card2); border-left: 3px solid var(--sky); border-radius: 0 8px 8px 0; font-size: 12.5px; line-height: 1.75; }
+  .tl-comment b { color: var(--sky); }
+
+  /* roadmap */
+  .rm-plan { padding: 16px; background: linear-gradient(135deg, rgba(34,197,94,0.10), rgba(13,10,24,0.3)); border: 1px solid var(--green); border-radius: 12px; }
+  .rm-plan-name { font-size: 16px; font-weight: 700; color: var(--green); margin-bottom: 12px; }
+  .rm-action-list { display: flex; flex-direction: column; gap: 10px; }
+  .rm-action { display: flex; gap: 10px; padding: 12px; background: var(--card2); border-radius: 10px; border-left: 4px solid var(--green); }
+  .rm-action-num { flex-shrink: 0; width: 26px; height: 26px; border-radius: 50%; background: var(--green); color: #06210e; font-family: 'Orbitron', sans-serif; font-weight: 900; font-size: 12px; display: flex; align-items: center; justify-content: center; }
+  .rm-action-text { font-size: 12.5px; line-height: 1.7; }
+
+  /* recovery cards */
+  .rec-list { display: flex; flex-direction: column; gap: 10px; }
+  .rec-card { padding: 14px; background: var(--card2); border-radius: 10px; border-left: 4px solid var(--violet); opacity: 0; transform: translateY(10px); animation: fadeUp 0.5s ease forwards; }
+  .rec-card-title { font-size: 13px; font-weight: 700; color: var(--violet); margin-bottom: 8px; }
+  .rec-card-desc { font-size: 12.5px; color: var(--text); line-height: 1.85; }
+
+  /* expert */
+  .expert-banner { background: linear-gradient(135deg, rgba(244,63,94,0.12), rgba(13,10,24,0.3)); border: 1px solid var(--rose); padding: 14px; border-radius: 10px; margin: 14px 0; font-size: 13px; line-height: 1.75; }
+  .expert-banner b { color: var(--rose); }
+
+  /* series / share / disclaimer */
+  .series-list { display: flex; flex-direction: column; gap: 8px; }
+  .series-item { padding: 12px 14px; background: var(--card2); border-radius: 8px; border: 1px solid var(--border); font-size: 13px; color: var(--text); display: block; text-decoration: none; transition: all 0.15s; }
+  .series-item:hover { border-color: var(--fuchsia); transform: translateY(-1px); }
+  .series-item .price { display: inline-block; padding: 2px 8px; border-radius: 4px; font-size: 11px; font-weight: 700; margin-right: 6px; font-family: 'Orbitron', sans-serif; }
+  .price-paid { background: linear-gradient(135deg, var(--fuchsia), var(--violet)); color: #fff; }
+  .price-free { background: var(--green); color: #06210e; }
+  .series-item small { display: block; color: var(--text-dim); font-size: 11.5px; margin-top: 3px; }
+  .share-box { background: var(--card2); border: 1px dashed var(--border); border-radius: 10px; padding: 14px; margin: 10px 0; }
+  .share-text { font-size: 12.5px; line-height: 1.7; white-space: pre-wrap; margin-bottom: 12px; word-break: break-word; }
+  .share-actions { display: flex; gap: 8px; }
+  .share-btn { flex: 1; padding: 10px; border-radius: 8px; font-size: 12.5px; font-weight: 700; border: 1px solid var(--border); background: var(--card); color: var(--text); cursor: pointer; font-family: inherit; min-height: 44px; }
+  .share-btn.x { border-color: var(--fuchsia); color: var(--fuchsia); }
+  .restart-btn { display: block; width: 100%; margin-top: 12px; padding: 14px; border-radius: 10px; background: transparent; border: 1px solid var(--border); color: var(--text-dim); font-family: inherit; font-size: 13px; cursor: pointer; min-height: 48px; }
+  .restart-btn:hover { border-color: var(--fuchsia); color: var(--fuchsia); }
+  .disclaimer { background: rgba(232,121,249,0.06); border: 1px solid var(--fuchsia); border-radius: 10px; padding: 14px; font-size: 11.5px; color: var(--text-dim); line-height: 1.8; }
+  .disclaimer b { color: var(--fuchsia); }
+
+  footer { margin-top: 30px; padding: 24px 12px; text-align: center; border-top: 1px solid var(--border-soft); }
+  footer .brand { font-family: 'Orbitron', sans-serif; font-weight: 700; color: var(--fuchsia); font-size: 13px; letter-spacing: 0.06em; margin-bottom: 4px; }
+  footer .sub { color: var(--text-mute); font-size: 10.5px; line-height: 1.6; }
+
+  @media (max-width: 360px) { .score-big { font-size: 68px; } h1.hero-title { font-size: 21px; } .cost-big { font-size: 42px; } }
+</style>
+</head>
+<body>
+
+<div class="app">
+
+  <header class="hero">
+    <div class="label-en">SNS MENTAL FATIGUE ANALYZER</div>
+    <h1 class="hero-title">SNS比較疲れ<br>メンタル消耗スコア</h1>
+
+    <div class="phone-scene">
+      <svg class="phone-svg" viewBox="0 0 100 130" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="phoneG" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stop-color="#e879f9"/>
+            <stop offset="100%" stop-color="#8b5cf6"/>
+          </linearGradient>
+        </defs>
+        <rect x="15" y="5" width="70" height="120" rx="12" fill="#0d0a18" stroke="url(#phoneG)" stroke-width="2"/>
+        <rect x="20" y="15" width="60" height="100" rx="4" fill="rgba(232,121,249,0.08)"/>
+        <circle cx="50" cy="120" r="2" fill="var(--fuchsia)"/>
+      </svg>
+      <div class="phone-icon i1">♡</div>
+      <div class="phone-icon i2">👍</div>
+      <div class="phone-icon i3">💬</div>
+    </div>
+
+    <div class="impact-box">
+      SNSを1日2時間以上見ている人の <span class="num">34%</span> が「見た後に気分が落ち込む」と回答。
+      <div class="cite">（SOMPO研究所・国内調査2024年）</div>
+    </div>
+
+    <div class="impact-question">でも、<b>どのくらい消耗しているか</b>を数字にしたことはありますか？</div>
+
+    <div class="desc-text">
+      <b>比較疲れ・承認渇望・情報過多・FOMO</b>。<br>
+      4つの軸で、あなたのSNSメンタル消耗を数値化します。
+    </div>
+
+    <div class="disclaimer" style="margin-bottom:18px">
+      <b>⚠️ ご利用前に</b>　本ツールはSNSと心理的健康に関する学術研究・国内調査を参考にした<b>参考値</b>です。医学的・心理学的診断ではありません。SNS疲れが日常生活に深刻な影響を与えている場合は、カウンセラー・公認心理師・医療機関にご相談ください。<b>SNSを全て否定するものではなく</b>、健全な使い方を支援するためのツールです。
+    </div>
+  </header>
+
+  <div class="progress" id="progress">
+    <div class="prog-seg active"></div><div class="prog-seg"></div><div class="prog-seg"></div>
+  </div>
+
+  <!-- STEP 1 -->
+  <section class="step" id="step-1">
+    <div class="step-label">STEP 01 ・ YOUR SNS USAGE</div>
+    <div class="step-title">SNSの利用状況</div>
+    <div class="step-desc">普段のSNS利用状況を教えてください。</div>
+
+    <div class="field">
+      <div class="field-label">1日のSNS閲覧時間 <span class="req">必須</span></div>
+      <div class="slider-wrap">
+        <div class="slider-val" id="snsVal" style="color:var(--amber)">2.0<span class="unit">時間</span></div>
+        <div class="slider-status" id="snsStatus" style="color:var(--amber)">普通</div>
+        <input type="range" class="slider" id="snsSlider" min="0" max="8" step="0.5" value="2" oninput="onSnsTime(this.value)">
+        <div class="slider-ends"><span>0時間</span><span>8時間</span></div>
+        <div class="slider-info" id="snsInfo">年間 <b>730時間</b>（約30.4日分）をSNSに使う計算</div>
+      </div>
+    </div>
+
+    <div class="field">
+      <div class="field-label">主に使うSNS（複数選択可）</div>
+      <div class="chk-list" id="snsCheck"></div>
+    </div>
+
+    <div class="field"><div class="field-label">時給の目安 <span class="req">必須</span></div><div class="field-sub">メンタルコストの円換算に使用します</div><div class="opts" id="optWage"></div></div>
+
+    <div id="err-1"></div>
+    <div class="nav-row"><button class="btn btn-primary" onclick="nextStep(1)">次へ進む →</button></div>
+  </section>
+
+  <!-- STEP 2 -->
+  <section class="step" id="step-2" hidden>
+    <div class="step-label">STEP 02 ・ PER-PLATFORM FATIGUE</div>
+    <div class="step-title">各SNSを見た後の状態</div>
+    <div class="step-desc">選択した各SNSについて、利用頻度と見た後の気分を教えてください。</div>
+
+    <div id="snsDetailList"></div>
+
+    <div id="err-2"></div>
+    <div class="nav-row"><button class="btn btn-ghost" onclick="prevStep(2)">← 戻る</button><button class="btn btn-primary" onclick="nextStep(2)">次へ進む →</button></div>
+  </section>
+
+  <!-- STEP 3 -->
+  <section class="step" id="step-3" hidden>
+    <div class="step-label">STEP 03 ・ 4-AXIS FATIGUE CHECK</div>
+    <div class="step-title">4軸メンタル消耗チェック</div>
+    <div class="step-desc">それぞれの項目について、当てはまる度合いを選んでください。</div>
+
+    <div id="axisList"></div>
+
+    <div id="err-3"></div>
+    <div class="nav-row"><button class="btn btn-ghost" onclick="prevStep(3)">← 戻る</button><button class="btn btn-primary" onclick="calcAndShow()">スコアを計算 →</button></div>
+  </section>
+
+  <div id="result" hidden></div>
+
+  <footer>
+    <div class="brand">Takuma | 人生を数値化するメディア</div>
+    <div class="sub">© SNS MENTAL FATIGUE ANALYZER<br>参考：SOMPO研究所2024 / APA研究 / Verduyn et al. 2015 / 厚労省調査</div>
+  </footer>
+</div>
+
+<script>
+/* state */
+const state = {
+  step: 1, snsTime: 2.0, snsList: [], wage: null,
+  snsDetail: {}, // { id: { freq, mood } }
+  axis: { compare: [null,null,null,null], approval: [null,null,null,null], info: [null,null,null,null], fomo: [null,null,null,null] },
+};
+
+const SNS_LIST = [
+  { id:'instagram', label:'Instagram（画像・リール・ストーリー）', icon:'📷' },
+  { id:'x', label:'X（旧Twitter）（ツイート・タイムライン）', icon:'🐦' },
+  { id:'tiktok', label:'TikTok（ショート動画）', icon:'🎵' },
+  { id:'youtube', label:'YouTube（動画・Shorts）', icon:'📺' },
+  { id:'facebook', label:'Facebook（近況・グループ）', icon:'📘' },
+  { id:'linkedin', label:'LinkedIn（仕事・キャリア）', icon:'💼' },
+  { id:'other', label:'その他', icon:'💬' },
+];
+const FREQ_OPTS = [
+  { id:'daily', label:'ほぼ毎日（週6〜7日）', v:4 },
+  { id:'mid', label:'週3〜5日', v:2.5 },
+  { id:'low', label:'週1〜2日', v:1 },
+  { id:'rare', label:'ほとんど見ない', v:0.2 },
+];
+const MOOD_OPTS = [
+  { id:'fun', label:'楽しい・元気になる', v:0 },
+  { id:'neutral', label:'特に変わらない', v:1 },
+  { id:'mild', label:'なんとなく疲れる', v:2 },
+  { id:'down', label:'落ち込む・比べてしまう', v:4 },
+  { id:'severe', label:'かなり消耗する・辛くなる', v:6 },
+];
+const WAGE = [{id:'w1',label:'〜1,000円',v:850},{id:'w2',label:'1,000〜1,500円',v:1250},{id:'w3',label:'1,500〜2,500円',v:2000},{id:'w4',label:'2,500〜4,000円',v:3250},{id:'w5',label:'4,000円以上',v:5500}];
+
+const AXES = [
+  { id:'compare', name:'比較消耗', q:[
+    '他人の旅行・食事・ライフスタイル投稿を見て「自分は…」と感じる',
+    'フォロワー数・いいね数・再生回数が気になって確認してしまう',
+    '「同年代でこんなにすごい人がいる」と焦ることがある',
+    '誰かの成功・幸せな投稿を見ると、自分の生活が物足りなく感じる',
+  ]},
+  { id:'approval', name:'承認渇望', q:[
+    '自分の投稿へのいいね・コメントが少ないと気になる',
+    '「もっといいねがついたら」と考えながら投稿内容を選ぶ',
+    '反応がなかった投稿を削除したことがある',
+    'SNSの通知を頻繁に確認してしまう',
+  ]},
+  { id:'info', name:'情報過多', q:[
+    'SNSを開くとタイムラインを全部読まないと気が済まない',
+    '「見てないと何か見落とす」という感覚がある',
+    'ネガティブなニュース・炎上を見て気分が落ちることがある',
+    'SNSをやめようと思ってもやめられず、長時間経っている',
+  ]},
+  { id:'fomo', name:'FOMO', q:[
+    '友人の集まりをSNSで知って「なぜ呼ばれなかった」と感じる',
+    '「みんなが知っていることを自分だけ知らないかも」という不安がある',
+    'トレンドや流行に乗り遅れることが怖い',
+    '「あの人だけがんばってる」と取り残された感覚になる',
+  ]},
+];
+
+/* helpers */
+function getVal(arr, id) { const o = arr.find(x => x.id === id); return o ? o.v : 0; }
+function getObj(arr, id) { return arr.find(x => x.id === id); }
+function escapeHtml(s) { return String(s).replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c])); }
+
+/* render STEP1 */
+(function init1() {
+  // SNS check
+  document.getElementById('snsCheck').innerHTML = SNS_LIST.map(s => `<div class="chk-item" data-id="${s.id}" onclick="toggleSns('${s.id}')"><div class="chk-box"></div><div>${s.icon} ${escapeHtml(s.label)}</div></div>`).join('');
+  // wage
+  document.getElementById('optWage').innerHTML = WAGE.map(w => `<button class="opt" data-id="${w.id}" onclick="pickWage('${w.id}')">${escapeHtml(w.label)}</button>`).join('');
+})();
+function toggleSns(id) {
+  const at = state.snsList.indexOf(id);
+  if (at >= 0) state.snsList.splice(at, 1); else state.snsList.push(id);
+  document.querySelector(`#snsCheck .chk-item[data-id="${id}"]`).classList.toggle('on', state.snsList.includes(id));
+}
+function pickWage(id) {
+  state.wage = id;
+  document.querySelectorAll('#optWage .opt').forEach(b => b.classList.toggle('sel', b.dataset.id === id));
+}
+function onSnsTime(v) {
+  state.snsTime = parseFloat(v);
+  document.getElementById('snsVal').innerHTML = state.snsTime.toFixed(1) + '<span class="unit">時間</span>';
+  let col, st;
+  if (state.snsTime <= 1) { col = 'var(--green)'; st = '健全'; }
+  else if (state.snsTime <= 2) { col = 'var(--sky)'; st = '普通'; }
+  else if (state.snsTime <= 3) { col = 'var(--amber)'; st = 'やや多め'; }
+  else if (state.snsTime <= 5) { col = 'var(--orange)'; st = '要注意'; }
+  else { col = 'var(--rose)'; st = '過剰'; }
+  document.getElementById('snsVal').style.color = col;
+  document.getElementById('snsVal').style.textShadow = `0 0 14px ${col}`;
+  document.getElementById('snsStatus').textContent = st;
+  document.getElementById('snsStatus').style.color = col;
+  const annualHours = Math.round(state.snsTime * 365);
+  const days = (annualHours / 24).toFixed(1);
+  document.getElementById('snsInfo').innerHTML = `年間 <b>${annualHours}時間</b>（約${days}日分）をSNSに使う計算`;
+}
+
+/* STEP 2 - dynamic SNS detail */
+function renderStep2() {
+  const root = document.getElementById('snsDetailList');
+  if (state.snsList.length === 0) {
+    root.innerHTML = '<div style="padding:20px;text-align:center;color:var(--text-dim);font-size:13px">STEP1でSNSを選択してください</div>';
+    return;
+  }
+  root.innerHTML = state.snsList.map(id => {
+    const sns = SNS_LIST.find(s => s.id === id);
+    const d = state.snsDetail[id] || {};
+    return `
+      <div class="sns-card">
+        <div class="sns-card-head"><span class="icon">${sns.icon}</span>${escapeHtml(sns.label.split('（')[0])}</div>
+        <div class="mini-label">週あたり利用頻度</div>
+        <div class="chip-row">
+          ${FREQ_OPTS.map(f => `<button class="chip ${d.freq===f.id?'sel':''}" onclick="setSnsDetail(this,'${id}','freq','${f.id}')">${escapeHtml(f.label)}</button>`).join('')}
+        </div>
+        <div class="mini-label">見た後の気分</div>
+        <div class="chip-row">
+          ${MOOD_OPTS.map(m => `<button class="chip ${d.mood===m.id?'sel':''}" onclick="setSnsDetail(this,'${id}','mood','${m.id}')">${escapeHtml(m.label)}</button>`).join('')}
+        </div>
+      </div>`;
+  }).join('');
+}
+function setSnsDetail(btn, snsId, field, val) {
+  if (!state.snsDetail[snsId]) state.snsDetail[snsId] = {};
+  state.snsDetail[snsId][field] = val;
+  btn.parentElement.querySelectorAll('.chip').forEach(c => c.classList.remove('sel'));
+  btn.classList.add('sel');
+}
+
+/* STEP 3 - 4-axis */
+(function init3() {
+  document.getElementById('axisList').innerHTML = AXES.map(ax => `
+    <div class="axis-block">
+      <div class="axis-head">${escapeHtml(ax.name)}</div>
+      ${ax.q.map((q, i) => `
+        <div class="sq" data-ax="${ax.id}" data-i="${i}">
+          <div class="sq-text">${escapeHtml(q)}</div>
+          <div class="scale-row">
+            <button class="scale-btn" data-v="3" onclick="setScale(this,'${ax.id}',${i},3)">よく当てはまる</button>
+            <button class="scale-btn" data-v="2" onclick="setScale(this,'${ax.id}',${i},2)">まあ</button>
+            <button class="scale-btn" data-v="1" onclick="setScale(this,'${ax.id}',${i},1)">少し</button>
+            <button class="scale-btn" data-v="0" onclick="setScale(this,'${ax.id}',${i},0)">当てはまらない</button>
+          </div>
+        </div>`).join('')}
+    </div>`).join('');
+})();
+function setScale(btn, ax, i, v) {
+  state.axis[ax][i] = v;
+  const sq = btn.closest('.sq');
+  sq.classList.add('answered');
+  sq.querySelectorAll('.scale-btn').forEach(b => b.classList.remove('sel'));
+  btn.classList.add('sel');
+}
+
+/* nav */
+function nextStep(cur) {
+  const e = document.getElementById('err-' + cur); e.innerHTML = '';
+  if (cur === 1) {
+    if (state.snsList.length === 0) { e.innerHTML = '<div class="err">⚠️ 主に使うSNSを1つ以上選択してください</div>'; return; }
+    if (!state.wage) { e.innerHTML = '<div class="err">⚠️ 時給を選択してください</div>'; return; }
+    renderStep2();
+  }
+  if (cur === 2) {
+    const ok = state.snsList.every(id => state.snsDetail[id] && state.snsDetail[id].freq && state.snsDetail[id].mood);
+    if (!ok) { e.innerHTML = '<div class="err">⚠️ 各SNSの利用頻度と気分を入力してください</div>'; return; }
+  }
+  switchStep(cur + 1);
+}
+function prevStep(cur) { switchStep(cur - 1); }
+function switchStep(t) {
+  state.step = t;
+  for (let i = 1; i <= 3; i++) document.getElementById('step-' + i).hidden = (i !== t);
+  document.getElementById('result').hidden = (t !== 4);
+  document.querySelectorAll('#progress .prog-seg').forEach((s, i) => s.classList.toggle('active', i < t));
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+/* CALCULATION */
+function calc() {
+  // 4 axis %
+  const axisPct = {};
+  AXES.forEach(ax => {
+    const ans = state.axis[ax.id].map(v => v === null ? 0 : v);
+    axisPct[ax.id] = Math.round(ans.reduce((a,b)=>a+b,0) / 12 * 100);
+  });
+  // total score
+  let total = (axisPct.compare + axisPct.approval + axisPct.info + axisPct.fomo) / 4;
+  // time bonus
+  if (state.snsTime > 5) total += 20;
+  else if (state.snsTime > 3) total += 12;
+  else if (state.snsTime > 2) total += 5;
+  total = Math.min(100, Math.round(total));
+
+  // SNS drain
+  const snsDrains = state.snsList.map(id => {
+    const d = state.snsDetail[id];
+    const moodV = getVal(MOOD_OPTS, d.mood);
+    const freqV = getVal(FREQ_OPTS, d.freq);
+    return { id, name: SNS_LIST.find(s => s.id === id).label.split('（')[0], icon: SNS_LIST.find(s => s.id === id).icon, mood: d.mood, moodV, freq: d.freq, freqV, index: moodV * freqV };
+  });
+  snsDrains.sort((a, b) => b.index - a.index);
+  const maxDrain = snsDrains[0] || null;
+  const totalIdx = snsDrains.reduce((a, s) => a + s.index, 0);
+
+  // annual cost
+  const wage = getVal(WAGE, state.wage);
+  const annualHours = state.snsTime * 365;
+  const drainRatio = total / 100 * 0.7;
+  const drainHours = annualHours * drainRatio;
+  const mentalCost = drainHours * wage;
+  const prodLoss = drainHours * wage * 0.15;
+  const totalCost = mentalCost + prodLoss;
+
+  // max sns recovery
+  const maxRatio = totalIdx > 0 ? (maxDrain.index / totalIdx) : 0;
+  const recoverIfLimit = totalCost * maxRatio * 0.7; // limiting saves 70% of that SNS's share
+
+  return { axisPct, total, snsDrains, maxDrain, annualHours, drainHours, mentalCost, prodLoss, totalCost, recoverIfLimit };
+}
+
+/* RENDER */
+function calcAndShow() {
+  const e = document.getElementById('err-3'); e.innerHTML = '';
+  const answered = AXES.every(ax => state.axis[ax.id].every(v => v !== null));
+  if (!answered) { e.innerHTML = '<div class="err">⚠️ すべての項目に回答してください</div>'; return; }
+
+  // opening overlay
+  const ov = document.createElement('div');
+  ov.className = 'opening-msg';
+  ov.innerHTML = '<div><span class="opening-heart">💜</span><div class="opening-msg-text">あなたのSNSパターンを<br>分析しています——</div></div>';
+  document.body.appendChild(ov);
+  setTimeout(() => ov.remove(), 1800);
+
+  const r = calc();
+  state.step = 4;
+
+  // score band
+  let band;
+  if (r.total <= 20) band = { st:'🟢 ヘルシー型', col:'#22c55e', bg:'rgba(34,197,94,0.12)', cm:'SNSとの距離感が健全です。この状態を意識的に保つことが大切です。' };
+  else if (r.total <= 40) band = { st:'🔵 軽度消耗型', col:'#38bdf8', bg:'rgba(56,189,248,0.12)', cm:'一部のSNSが消耗源になっている可能性があります。パターンを確認してみましょう。' };
+  else if (r.total <= 60) band = { st:'🟡 中度消耗型', col:'#f59e0b', bg:'rgba(245,158,11,0.12)', cm:'消耗のパターンが習慣になっています。少しの見直しで大きく変わります。' };
+  else if (r.total <= 80) band = { st:'🟠 高度消耗型', col:'#f97316', bg:'rgba(249,115,22,0.12)', cm:'SNSがメンタルコストの主な原因になっている可能性があります。今すぐ見直しを。' };
+  else band = { st:'🔴 深刻消耗型', col:'#f43f5e', bg:'rgba(244,63,94,0.12)', cm:'SNSとの関係を、一度リセットする必要があります。あなたのメンタルを守ることが最優先です。' };
+
+  // focus axis
+  const axisNames = { compare:'比較消耗', approval:'承認渇望', info:'情報過多', fomo:'FOMO' };
+  let focus = 'compare', max = -1;
+  Object.keys(r.axisPct).forEach(k => { if (r.axisPct[k] > max) { max = r.axisPct[k]; focus = k; } });
+  const focusExplain = {
+    compare:'他者の投稿と自分を比べることで、無意識にエネルギーを使っています。Festinger（1954）の社会的比較理論が示すように、人は自然と比較してしまう生き物です。SNSはその衝動を24時間刺激し続けます。',
+    approval:'いいねやフォロワー数が、あなたの感情を動かしています。外からの評価に感情が左右されると、内側の自己評価が育ちにくくなります。',
+    info:'情報を全て受け取ろうとする意識が、認知的な疲弊を生んでいます。脳はタイムラインを「全部処理すべき情報」として認識し続けます。',
+    fomo:'取り残されることへの不安が、SNSを手放せない理由になっています。FOMOは現代のSNS利用者に広く見られる心理パターンです。'
+  };
+
+  // radar
+  const cx = 140, cy = 140, maxR = 90;
+  const order = ['compare','approval','info','fomo'];
+  const labels = ['比較消耗','承認渇望','情報過多','FOMO'];
+  const angles = [-Math.PI/2, 0, Math.PI/2, Math.PI];
+  const pts = order.map((id, i) => ({
+    x: cx + maxR * (r.axisPct[id] / 100) * Math.cos(angles[i]),
+    y: cy + maxR * (r.axisPct[id] / 100) * Math.sin(angles[i]),
+  }));
+  let gridHTML = '';
+  [25, 50, 75, 100].forEach(p => {
+    const ps = angles.map(a => `${(cx + maxR*(p/100)*Math.cos(a)).toFixed(1)},${(cy + maxR*(p/100)*Math.sin(a)).toFixed(1)}`).join(' ');
+    gridHTML += `<polygon class="radar-grid" points="${ps}"/>`;
+  });
+  let axisLineHTML = '', labelHTML = '';
+  angles.forEach((a, i) => {
+    const ex = cx + maxR * Math.cos(a), ey = cy + maxR * Math.sin(a);
+    axisLineHTML += `<line class="radar-axis-line" x1="${cx}" y1="${cy}" x2="${ex.toFixed(1)}" y2="${ey.toFixed(1)}"/>`;
+    const lx = cx + (maxR + 22) * Math.cos(a), ly = cy + (maxR + 22) * Math.sin(a);
+    labelHTML += `<text class="radar-label" x="${lx.toFixed(1)}" y="${ly.toFixed(1)}" text-anchor="middle" dominant-baseline="middle">${labels[i]}</text>`;
+    labelHTML += `<text class="radar-val" x="${lx.toFixed(1)}" y="${(ly+13).toFixed(1)}" text-anchor="middle">${r.axisPct[order[i]]}%</text>`;
+  });
+
+  // SNS bars
+  const maxIdx = Math.max(...r.snsDrains.map(s => s.index), 1);
+  const snsBarsHTML = r.snsDrains.map((s, i) => {
+    let cls = 'good';
+    if (s.index >= 12) cls = 'max';
+    else if (s.index >= 6) cls = 'bad';
+    else if (s.index >= 3) cls = 'warn';
+    return `<div class="sns-bar-row"><div class="sns-icon">${s.icon}</div><div class="sns-name">${escapeHtml(s.name)}</div><div class="sns-bar"><div class="sns-fill ${cls}" data-w="${(s.index/maxIdx*100).toFixed(0)}"></div></div><div class="sns-val">${s.index.toFixed(1)}</div></div>`;
+  }).join('');
+
+  const snsStatusHTML = r.snsDrains.map(s => {
+    let cls, label;
+    if (s.moodV <= 1) { cls = 'good'; label = '✅ 楽しめている。継続OK'; }
+    else if (s.moodV <= 2) { cls = 'warn'; label = '⚠️ 軽い消耗。様子見'; }
+    else if (s.moodV <= 4) { cls = 'bad'; label = '🟠 消耗している。制限を検討'; }
+    else { cls = 'bad'; label = '🔴 今すぐ見直しを'; }
+    return `<div class="sns-st-item ${cls}"><span>${s.icon}</span><b>${escapeHtml(s.name)}</b>：${label}</div>`;
+  }).join('');
+
+  // roadmap actions
+  let planName, planActions;
+  if (r.total <= 40) {
+    planName = '🟢 維持・強化プラン';
+    planActions = [
+      '今の使い方を意識的に続ける（自然な使い方が定着している）',
+      '消耗感を感じた瞬間にアプリを閉じる「1秒ルール」を導入',
+      '月1回、使用時間をスマホの設定で確認する',
+    ];
+  } else if (r.total <= 60) {
+    planName = '🟡 軽めのデトックスプラン';
+    planActions = [
+      `最大消耗SNS（${r.maxDrain ? r.maxDrain.name : ''}）だけ、週2日オフデーを作る`,
+      '通知を全てオフにして「能動的に見る」に切り替える',
+      '寝室にスマホを持ち込まない（睡眠の質改善も同時に）',
+    ];
+  } else if (r.total <= 80) {
+    planName = '🟠 本格デトックスプラン';
+    planActions = [
+      `最大消耗SNS（${r.maxDrain ? r.maxDrain.name : ''}）のアプリを一時削除して1週間試す`,
+      '1日のSNS使用時間を現在の半分に設定する（スマホの設定機能で）',
+      '消耗しているSNSで「フォローの棚卸し」→ 疲れるアカウントをミュート',
+    ];
+  } else {
+    planName = '🔴 リセットプラン';
+    planActions = [
+      `今日、最大消耗SNS（${r.maxDrain ? r.maxDrain.name : ''}）のアプリを削除する（1ヶ月限定でいい）`,
+      'カウンセラー・心理士への相談を検討する（消耗が深刻な場合）',
+      'SNSの代替として、リアルの交友・オフライン活動を1つ始める',
+    ];
+  }
+
+  // expert banner (severe)
+  const expertNeeded = r.total >= 81;
+  const expertHTML = expertNeeded ? `
+    <div class="expert-banner">
+      <b>💜 専門家への相談を推奨します</b><br>
+      SNS消耗が深刻なレベルに達している可能性があります。一人で抱え込まず、カウンセラー・公認心理師・医療機関への相談を検討してください。それは「弱さ」ではなく、自分を守る賢い選択です。<br><br>
+      ■ <b>よりそいホットライン：0120-279-338</b>（24時間・無料）
+    </div>` : '';
+
+  // time bars
+  const sleepHours = 6.5 * 365; // assume average
+  const drainHrs = Math.round(r.drainHours);
+  const annHrs = Math.round(r.annualHours);
+  const tlMax = Math.max(annHrs, sleepHours, 1);
+
+  // share
+  const shareText = `SNSメンタル消耗スコアを測ったら${r.total}/100点（${band.st}）でした。\n${r.maxDrain ? '最大消耗源は「'+r.maxDrain.name+'」' : ''}\n年間メンタルコスト ¥${Math.round(r.totalCost).toLocaleString()}\n\n▶ SNS比較疲れ メンタル消耗スコア（無料）\n#SNS疲れ #メンタル #人生を数値化`;
+
+  const html = `
+    <section class="result-section" style="animation-delay:0s">
+      <div class="res-label">MENTAL FATIGUE SCORE</div>
+      <div class="res-title">あなたのSNSメンタル消耗スコア</div>
+      <div class="score-hero">
+        <span class="score-big" id="scoreBig" style="color:${band.col}">0</span><span class="score-big max">/100</span>
+        <div><span class="score-badge" id="scoreBadge" style="color:${band.col};border-color:${band.col};background:${band.bg}">${band.st}</span></div>
+      </div>
+      <div class="score-comment">${escapeHtml(band.cm)}</div>
+    </section>
+
+    <section class="result-section" style="animation-delay:0.2s">
+      <div class="res-label">4-AXIS FATIGUE MAP</div>
+      <div class="res-title">消耗の4軸マップ</div>
+      <div class="radar-wrap">
+        <svg class="radar-svg" viewBox="0 0 280 280">
+          ${gridHTML}${axisLineHTML}
+          <polygon class="radar-poly" id="radarPoly" points=""/>
+          ${labelHTML}
+        </svg>
+      </div>
+      <div class="focus-axis">🎯 最も強い消耗パターン：<b>${escapeHtml(axisNames[focus])}</b>（${r.axisPct[focus]}%）<div class="focus-explain">${escapeHtml(focusExplain[focus])}</div></div>
+    </section>
+
+    <section class="result-section" style="animation-delay:0.4s">
+      <div class="res-label rose">ANNUAL MENTAL COST</div>
+      <div class="res-title">年間メンタルコスト換算</div>
+      <div class="cost-hero">
+        <div class="cost-big"><span class="unit">¥</span><span id="costBig">0</span></div>
+        <div class="cost-sub">これは、SNS閲覧時間のうち消耗感を感じていた部分を時給換算したものです。</div>
+      </div>
+      <div class="cost-breakdown">
+        <div class="cb-row"><span>消耗時間換算</span><span class="v">¥${Math.round(r.mentalCost).toLocaleString()}</span></div>
+        <div class="cb-row"><span>生産性低下分</span><span class="v">¥${Math.round(r.prodLoss).toLocaleString()}</span></div>
+      </div>
+    </section>
+
+    <section class="result-section" style="animation-delay:0.6s">
+      <div class="res-label">PER-PLATFORM DRAIN MAP</div>
+      <div class="res-title">どのSNSが最も消耗源か</div>
+      ${snsBarsHTML}
+      <div class="sns-status">${snsStatusHTML}</div>
+      ${r.maxDrain && r.maxDrain.index > 3 ? `<div class="sns-recover"><b>${r.maxDrain.icon} ${escapeHtml(r.maxDrain.name)}</b> を制限するだけで、年間 <b>¥${Math.round(r.recoverIfLimit).toLocaleString()}</b> のメンタルコストを削減できる計算です。</div>` : ''}
+    </section>
+
+    <section class="result-section" style="animation-delay:0.8s">
+      <div class="res-label sky">ANNUAL SNS TIME INVESTMENT</div>
+      <div class="res-title">あなたのSNSに使った時間</div>
+      <div class="tl-row"><div class="tl-year">年間SNS閲覧</div><div class="tl-bar"><div class="tl-fill" data-w="${(annHrs/tlMax*100).toFixed(0)}" style="background:linear-gradient(90deg,var(--fuchsia),var(--violet))"></div></div><div class="tl-amount">${annHrs}h</div></div>
+      <div class="tl-row"><div class="tl-year">うち消耗時間</div><div class="tl-bar"><div class="tl-fill" data-w="${(drainHrs/tlMax*100).toFixed(0)}" style="background:linear-gradient(90deg,#fb923c,var(--rose))"></div></div><div class="tl-amount">${drainHrs}h</div></div>
+      <div class="tl-row"><div class="tl-year">年間睡眠（参考）</div><div class="tl-bar"><div class="tl-fill" data-w="${(sleepHours/tlMax*100).toFixed(0)}" style="background:linear-gradient(90deg,#7dd3fc,var(--sky))"></div></div><div class="tl-amount">${sleepHours}h</div></div>
+      <div class="tl-comment">年間${annHrs}時間のうち、<b>${drainHrs}時間分</b>が消耗感を伴う閲覧でした。これは睡眠 約${(drainHrs/6.5).toFixed(1)}日分に相当します。</div>
+    </section>
+
+    <section class="result-section hope" style="animation-delay:1.0s">
+      <div class="res-label green">DIGITAL DETOX ROADMAP</div>
+      <div class="res-title">今から始められる、SNSとの新しい関係</div>
+      <div class="rm-plan">
+        <div class="rm-plan-name">${planName}</div>
+        <div class="rm-action-list">
+          ${planActions.map((a, i) => `<div class="rm-action"><div class="rm-action-num">${i+1}</div><div class="rm-action-text">${escapeHtml(a)}</div></div>`).join('')}
+        </div>
+      </div>
+      ${expertHTML}
+    </section>
+
+    <section class="result-section" style="animation-delay:1.2s">
+      <div class="res-label">EVIDENCE-BASED RECOVERY</div>
+      <div class="res-title">消耗を和らげる、3つの科学的アプローチ</div>
+      <div class="rec-list">
+        <div class="rec-card" style="animation-delay:1.3s">
+          <div class="rec-card-title">① 上方比較から下方比較へ</div>
+          <div class="rec-card-desc">SNSで見るのは他人の「ハイライト」だ。旅行・食事・結婚の投稿は、1週間の中の最も良い瞬間だけを切り取っている。あなたの日常と、他人のハイライトを比べないこと。それだけで消耗は減る。</div>
+        </div>
+        <div class="rec-card" style="animation-delay:1.45s">
+          <div class="rec-card-title">② 承認の軸を内側に移す</div>
+          <div class="rec-card-desc">いいねの数ではなく、自分が楽しかったかどうかで判断する。「外からの評価」に感情が支配されると、自己評価が外部に委ねられる。1日1回、SNSを閉じた後に「今日の自分はどうだったか」を内側に問う。</div>
+        </div>
+        <div class="rec-card" style="animation-delay:1.6s">
+          <div class="rec-card-title">③ 能動的な使い方へ切り替える</div>
+          <div class="rec-card-desc">受動的なスクロールと、目的を持った閲覧は全く違う消耗感を生む。「なんとなく開く」をやめ、「○○を調べるために開く」に変えるだけで消耗は大幅に減る（Verduyn et al. 2015）。</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="result-section" style="animation-delay:1.4s">
+      <div class="res-label">SERIES</div>
+      <div class="res-title">🔗 心理診断シリーズ</div>
+      <div class="series-list">
+        <a class="series-item" href="../renai_izon_shindan/" target="_self"><span class="price price-free">無料</span>💜 恋愛依存度診断<small>自分が恋愛で消耗していないかチェック</small></a>
+        <a class="series-item" href="../dokuoya_kizu_shindan/" target="_self"><span class="price price-paid">¥500</span>💔 毒親・育ちの傷スコア 完全診断<small>生きづらさの根本を可視化</small></a>
+        <a class="series-item" href="../aichaku_style_complete/" target="_self"><span class="price price-paid">¥500</span>🌸 愛着スタイル 完全診断<small>恋愛パターンの根本原因まで</small></a>
+        <a class="series-item" href="../suimin_fusai_sonshitsu/" target="_self"><span class="price price-free">無料</span>😴 睡眠負債 生産性損失計算機<small>あなたの睡眠不足、年間いくら？</small></a>
+      </div>
+    </section>
+
+    <section class="result-section" style="animation-delay:1.5s">
+      <div class="res-label">SHARE</div>
+      <div class="res-title">結果をシェアする</div>
+      <div class="share-box">
+        <div class="share-text" id="shareText">${escapeHtml(shareText)}</div>
+        <div class="share-actions">
+          <button class="share-btn x" onclick="shareX(${r.total}, ${Math.round(r.totalCost)})">𝕏 でシェア</button>
+          <button class="share-btn" onclick="copyShare()">テキストコピー</button>
+        </div>
+      </div>
+      <button class="restart-btn" onclick="restart()">↺ もう一度診断する</button>
+    </section>
+
+    <section class="result-section" style="animation-delay:1.6s">
+      <div class="res-label">DISCLAIMER</div>
+      <div class="res-title">⚠️ 免責事項</div>
+      <div class="disclaimer">
+        <b>本ツールはSNSと心理的健康に関する学術研究・国内調査を参考にした参考値です。</b>医学的・心理学的診断ではありません。SNS疲れが日常生活に深刻な影響を与えている場合は、カウンセラー・公認心理師・医療機関にご相談ください。<b>SNSを全て否定するものではなく、健全な使い方を支援するためのツールです。</b>
+      </div>
+    </section>
+  `;
+
+  const result = document.getElementById('result');
+  result.innerHTML = html;
+  result.hidden = false;
+  document.getElementById('step-3').hidden = true;
+  document.querySelectorAll('#progress .prog-seg').forEach(s => s.classList.add('active'));
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+
+  // animations
+  setTimeout(() => {
+    animateNum('scoreBig', 0, r.total, 2000);
+    animateNum('costBig', 0, Math.round(r.totalCost), 2000, true);
+
+    // radar
+    setTimeout(() => animateRadar(pts, 1500), 600);
+
+    // SNS bars
+    setTimeout(() => document.querySelectorAll('.sns-fill').forEach((b, i) => setTimeout(() => b.style.width = b.dataset.w + '%', i * 150)), 1200);
+
+    // time bars
+    setTimeout(() => document.querySelectorAll('.tl-fill').forEach((b, i) => setTimeout(() => b.style.width = b.dataset.w + '%', i * 200)), 1800);
+  }, 800);
+}
+
+function animateRadar(finalPts, duration) {
+  const poly = document.getElementById('radarPoly');
+  if (!poly) return;
+  const cx = 140, cy = 140;
+  const start = performance.now();
+  function tick(now) {
+    const t = Math.min(1, (now - start) / duration);
+    const e = 1 - Math.pow(1 - t, 3);
+    const pts = finalPts.map(p => `${(cx + (p.x - cx) * e).toFixed(1)},${(cy + (p.y - cy) * e).toFixed(1)}`).join(' ');
+    poly.setAttribute('points', pts);
+    if (t < 1) requestAnimationFrame(tick);
+  }
+  requestAnimationFrame(tick);
+}
+
+function animateNum(elId, from, to, duration, useComma) {
+  const el = document.getElementById(elId); if (!el) return;
+  const start = performance.now();
+  function tick(now) {
+    const tt = Math.min(1, (now - start) / duration);
+    const e = 1 - Math.pow(1 - tt, 3);
+    const v = Math.round(from + (to - from) * e);
+    el.textContent = useComma ? v.toLocaleString() : v;
+    if (tt < 1) requestAnimationFrame(tick);
+  }
+  requestAnimationFrame(tick);
+}
+
+function shareX(score, cost) {
+  const text = encodeURIComponent(`SNSメンタル消耗スコアを測ったら ${score}/100点 でした。\n年間メンタルコスト ¥${cost.toLocaleString()}。\n比較・承認・情報過多・FOMOの4軸で測れる無料診断。\n#SNS疲れ #メンタル #人生を数値化\n`);
+  const url = encodeURIComponent(location.href);
+  window.open(`https://twitter.com/intent/tweet?text=${text}&url=${url}`, '_blank', 'noopener');
+}
+function copyShare() {
+  const tx = document.getElementById('shareText').innerText;
+  navigator.clipboard.writeText(tx).then(() => alert('コピーしました')).catch(() => { const ta = document.createElement('textarea'); ta.value = tx; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); document.body.removeChild(ta); alert('コピーしました'); });
+}
+function restart() {
+  Object.assign(state, { step:1, snsTime:2.0, snsList:[], wage:null, snsDetail:{}, axis:{compare:[null,null,null,null],approval:[null,null,null,null],info:[null,null,null,null],fomo:[null,null,null,null]} });
+  document.getElementById('result').hidden = true; document.getElementById('result').innerHTML = '';
+  document.querySelectorAll('.chk-item').forEach(b => b.classList.remove('on'));
+  document.querySelectorAll('.opt').forEach(b => b.classList.remove('sel'));
+  document.querySelectorAll('.chip').forEach(b => b.classList.remove('sel'));
+  document.querySelectorAll('.scale-btn').forEach(b => b.classList.remove('sel'));
+  document.querySelectorAll('.sq').forEach(b => b.classList.remove('answered'));
+  document.getElementById('snsSlider').value = 2;
+  onSnsTime(2);
+  switchStep(1);
+}
+
+/* init */
+onSnsTime(2);
+</script>
+</body>
+</html>
